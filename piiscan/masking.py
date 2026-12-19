@@ -13,6 +13,8 @@ def mask(kind: str, value: str) -> str:
         return "**** **** **** " + _last4(value)
     if kind == "phone":
         return "(***) ***-" + _last4(value)
+    if kind == "ip_address":
+        return value.split(".")[0] + ".***.***.***"
     if kind == "email":
         local, _, domain = value.partition("@")
         return local[:1] + "***@" + domain

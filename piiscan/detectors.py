@@ -18,6 +18,9 @@ PHONE_RE = re.compile(
     r"(?<![\d-])(?:\+?1[ .-]?)?\(?([2-9]\d{2})\)?[ .-]?([2-9]\d{2})[ .-]?(\d{4})(?![\d-])"
 )
 
+# IPv4: four groups of 1-3 digits separated by dots, e.g. 192.168.1.10
+IPV4_RE = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])")
+
 
 def is_valid_ssn(area: str, group: str, serial: str) -> bool:
     """SSA rules: area can't be 000, 666 or 900-999; group can't be 00; serial can't be 0000."""
@@ -44,6 +47,16 @@ def luhn_check(number: str) -> bool:
     return total % 10 == 0
 
 
+def is_valid_ipv4(parts: list[str]) -> bool:
+    """Each of the 4 parts must be 0-255, with no leading zeros (so '01' is invalid)."""
+    for part in parts:
+        if len(part) > 1 and part.startswith("0"):
+            return False
+        if int(part) > 255:
+            return False
+    return True
+
+
 @dataclass(frozen=True)
 class Match:
     kind: str
@@ -63,6 +76,10 @@ def _ssn_ok(m: re.Match) -> bool:
     return is_valid_ssn(m.group(1), m.group(2), m.group(3))
 
 
+def _ip_ok(m: re.Match) -> bool:
+    return is_valid_ipv4([m.group(1), m.group(2), m.group(3), m.group(4)])
+
+
 def _card_ok(m: re.Match) -> bool:
     raw = m.group(0)
     # Mixed separators ("4111-1111 1111") are almost never real cards.
@@ -76,6 +93,7 @@ DETECTORS = [
     Detector("credit_card", CARD_RE, _card_ok),
     Detector("email", EMAIL_RE),
     Detector("phone", PHONE_RE),
+    Detector("ip_address", IPV4_RE, _ip_ok),
 ]
 
 

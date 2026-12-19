@@ -1,6 +1,6 @@
 # piiscan
 
-A command-line tool that scans files and folders for **exposed personal data (PII)**: US Social Security numbers, credit card numbers, email addresses and US phone numbers. It reports where each one is (file, line, column) and **masks every value**, so the report itself never leaks the data it found.
+A command-line tool that scans files and folders for **exposed personal data (PII)**: US Social Security numbers, credit card numbers, email addresses, US phone numbers and IPv4 addresses. It reports where each one is (file, line, column) and **masks every value**, so the report itself never leaks the data it found.
 
 ![tests](https://github.com/KennyB28/pii-scanner/actions/workflows/tests.yml/badge.svg)
 
@@ -10,16 +10,17 @@ Personal data ends up in places it shouldn't: log files, CSV exports, config fil
 
 ## Features
 
-- Detects **SSNs, credit cards, emails and US phone numbers**
+- Detects **SSNs, credit cards, emails, US phone numbers and IPv4 addresses**
 - **Cuts false positives** with real validation, not just regex:
   - Credit cards must pass the **Luhn checksum** (the check digit every card network uses)
   - SSNs must follow **Social Security Administration rules** (no `000`, `666` or `9xx` area, no `00` group, no `0000` serial)
+  - IPv4 addresses must have 4 parts from 0 to 255 with no leading zeros
   - An SSN isn't double-counted as a phone number
 - **Masks** values in all output (`***-**-6789`, `**** **** **** 1111`, `j***@example.com`)
 - **Text, JSON or CSV** reports, with a summary by type
 - Skips binary files, oversized files and folders like `.git`, `node_modules` and `.venv`
 - **CI-friendly exit codes**: `0` clean, `1` PII found, `2` error
-- No third-party dependencies (standard library only); 30 pytest tests run on GitHub Actions
+- No third-party dependencies (standard library only); 41 pytest tests run on GitHub Actions
 
 ## Install
 
@@ -49,13 +50,14 @@ You can also run it without installing: `python -m piiscan scan samples`.
 samples/app.log:2:46  email        j***@example.com
 samples/app.log:2:78  credit_card  **** **** **** 0005
 samples/app.log:3:59  ssn          ***-**-8901
+samples/app.log:5:45  ip_address   203.***.***.***
 samples/fake-customer-export.csv:2:17  email        t***@example.com
 samples/fake-customer-export.csv:2:38  phone        (***) ***-0123
 samples/fake-customer-export.csv:2:53  ssn          ***-**-6789
 samples/fake-customer-export.csv:2:65  credit_card  **** **** **** 1111
 ...
 
-11 finding(s) in 2 file(s)  (credit_card: 3, email: 3, phone: 2, ssn: 3)
+12 finding(s) in 2 file(s)  (credit_card: 3, email: 3, ip_address: 1, phone: 2, ssn: 3)
 ```
 
 Row 3 of the sample CSV has an invalid SSN (`000-...`) and a card number that fails Luhn, and neither is flagged.
@@ -87,7 +89,7 @@ Because it exits with `1` when it finds PII, you can fail a build:
 
 ## Future work
 
-- Detect more types (IBAN, passport numbers, IP addresses, API keys)
+- Detect more types (IBAN, passport numbers, IPv6 addresses, API keys)
 - Read PDF and .docx files
 - `--redact` mode that writes masked copies of files
 - A confidence score using context words ("SSN:", "card")
