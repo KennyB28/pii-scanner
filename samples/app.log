@@ -1,0 +1,4 @@
+2026-12-19 10:01:22 INFO  user login ok user_id=8812
+2026-12-19 10:01:25 DEBUG payload={"email": "jane.doe@example.com", "card": "378282246310005"}
+2026-12-19 10:02:03 WARN  support ticket: caller gave SSN 345 67 8901 over chat
+2026-12-19 10:03:10 INFO  build 2026.12.19 deployed

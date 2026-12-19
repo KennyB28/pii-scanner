@@ -1,0 +1,4 @@
+id,name,email,phone,ssn,card,notes
+1,Test User One,test.one@example.com,(404) 555-0123,123-45-6789,4111 1111 1111 1111,fake row for testing
+2,Test User Two,test.two@example.org,850-555-0199,234-56-7890,5555-5555-5555-4444,fake row for testing
+3,Not PII,none,order 1234567890123,000-12-3456,1234 5678 9012 3456,invalid SSN and failed Luhn: should NOT be flagged
