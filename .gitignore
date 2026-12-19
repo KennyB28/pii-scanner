@@ -6,4 +6,5 @@ venv/
 build/
 dist/
 .pytest_cache/
-report.*
+/report.json
+/report.csv
